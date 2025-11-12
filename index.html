@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Library Room Booking</title>
+    <style>
+        /* Body */
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background-color: #f0f2f5;
+        }
+
+        /* Header */
+        header {
+            position: relative;
+            height: 60px;
+            background-color: #fff;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            padding: 0 20px;
+        }
+
+        /* Admin Login button */
+        .admin-login-button {
+            background-color: #007bff;
+            color: white;
+            border: none;
+            padding: 6px 12px;
+            font-size: 13px;
+            line-height: 1;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        .admin-login-button:hover {
+            background-color: #0056b3;
+        }
+
+        /* Container */
+        .container {
+            max-width: 400px;
+            margin: 40px auto;
+            padding: 25px;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 2px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        /* Form Inputs */
+        form input,
+        form select,
+        form button {
+            width: 100%;
+            padding: 12px;
+            margin: 8px 0;
+            border-radius: 6px;
+            border: 1px solid #ccc;
+            font-size: 16px;
+        }
+
+        /* Form Button */
+        form button {
+            background-color: #28a745;
+            color: white;
+            border: none;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        form button:hover {
+            background-color: #218838;
+        }
+
+        /* Message */
+        #message {
+            margin-top: 10px;
+            text-align: center;
+            font-weight: bold;
+            font-size: 14px;
+        }
+
+        /* Responsive */
+        @media screen and (max-width: 450px) {
+            .container {
+                margin: 20px 10px;
+                padding: 15px;
+            }
+
+            .admin-login-button {
+                padding: 4px 8px;
+                font-size: 11px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <header>
+        <button class="admin-login-button" onclick="location.href='admin-login.html'">Admin Login</button>
+    </header>
+
+    <div class="container">
+        <h2 style="text-align:center;">Library Room Booking</h2>
+        <form id="bookingForm">
+            <input type="text" id="name" placeholder="Your Name" required>
+            <input type="text" id="course" placeholder="Your Course" required>
+            <input type="date" id="date" required>
+            <input type="time" id="startTime" required>
+            <input type="time" id="endTime" required>
+            <select id="room" required>
+                <option value="">Select Room</option>
+                <option value="Room A">Room A</option>
+                <option value="Room B">Room B</option>
+                <option value="Room C">Room C</option>
+            </select>
+            <button type="submit">Book Room</button>
+        </form>
+        <p id="message"></p>
+    </div>
+
+    <script>
+        // Booking logic (same as previous)
+        const bookingForm = document.getElementById('bookingForm');
+        const message = document.getElementById('message');
+
+        bookingForm.addEventListener('submit', function (e) {
+            e.preventDefault();
+
+            const booking = {
+                name: document.getElementById('name').value,
+                course: document.getElementById('course').value,
+                date: document.getElementById('date').value,
+                startTime: document.getElementById('startTime').value,
+                endTime: document.getElementById('endTime').value,
+                room: document.getElementById('room').value
+            };
+
+            let bookings = JSON.parse(localStorage.getItem('bookings')) || [];
+
+            const overlap = bookings.find(b => b.date === booking.date && b.room === booking.room &&
+                ((booking.startTime >= b.startTime && booking.startTime < b.endTime) ||
+                    (booking.endTime > b.startTime && booking.endTime <= b.endTime) ||
+                    (booking.startTime <= b.startTime && booking.endTime >= b.endTime))
+            );
+
+            if (overlap) {
+                message.textContent = 'Room already booked at this time!';
+                message.style.color = 'red';
+                return;
+            }
+
+            bookings.push(booking);
+            localStorage.setItem('bookings', JSON.stringify(bookings));
+
+            message.textContent = 'Booking successful!';
+            message.style.color = 'green';
+            bookingForm.reset();
+        });
+    </script>
+</body>
+
+</html>
